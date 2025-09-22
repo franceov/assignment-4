@@ -1,0 +1,12 @@
+Design Memo — Undo/Redo and Ticketing
+
+I implemented two custom data structures using nodes and pointers: a stack for the Undo/Redo manager and a queue for the Help Desk tickets.
+
+Why a stack for Undo/Redo?
+Undo/Redo requires Last-In, First-Out (LIFO) behavior: the most recent edit is the first one we want to undo. I maintain two stacks: `undo` holds the user’s performed actions; `redo` holds actions that were undone. An Undo pops from `undo` and pushes to `redo`. A Redo pops from `redo` and pushes back to `undo`. Any new user action clears the `redo` stack, matching real editor behavior where a new edit creates a new history branch. With a linked-list stack, `push`/`pop` update a single `top` pointer in O(1).
+
+Why a queue for the Help Desk?
+A help desk must serve customers in arrival order, which is First-In, First-Out (FIFO). The queue tracks both ends with `front` and `rear` pointers. `enqueue` appends at the rear; `dequeue` removes from the front. When the last element is dequeued, I set both `front` and `rear` to `None`. This guarantees fairness and predictable service. All operations are O(1) because only pointers move.
+
+How do these differ from Python’s built-ins?
+Python lists can simulate stacks efficiently at the end (`append`/`pop`), but queues are inefficient at the front (`pop(0)` is O(n) due to element shifting). `collections.deque` does provide O(1) appends/pops on both ends, but the assignment requires a custom pointer-based design. Building the structures with `Node` makes the access order explicit, avoids front-shift costs, and reinforces understanding of abstract data types and their performance characteristics. I also handled edge cases (empty Undo/Redo, empty queue) with clear messages.
